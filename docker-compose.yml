@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: business_manager_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: business_manager
+    ports:
+      - "5434:5432"
+    volumes:
+      - bm_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d business_manager"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bm_pgdata:
