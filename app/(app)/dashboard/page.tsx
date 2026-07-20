@@ -2,6 +2,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Boxes,
+  ChevronRight,
   Factory,
   Package,
   Receipt,
@@ -115,16 +116,11 @@ export default async function DashboardPage() {
             </CardBody>
           </Card>
 
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader
               title="Low stock"
               action={
-                <Link
-                  href="/materials"
-                  className="text-xs font-medium text-accent hover:underline"
-                >
-                  View all
-                </Link>
+                <HeaderLink href="/materials" />
               }
             />
             {d.lowStock.length === 0 ? (
@@ -139,7 +135,7 @@ export default async function DashboardPage() {
                 {d.lowStock.map((m) => (
                   <li
                     key={m.id}
-                    className="flex items-center justify-between gap-2 px-5 py-2.5 text-sm"
+                    className="flex items-center justify-between gap-2 px-5 py-2.5 text-sm transition-colors hover:bg-surface-2"
                   >
                     <span className="truncate">{m.name}</span>
                     <Badge tone="warning">
@@ -155,7 +151,7 @@ export default async function DashboardPage() {
 
       {/* Recent activity */}
       <section className="grid gap-4 lg:grid-cols-3">
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader
             title="Recent sales"
             action={<HeaderLink href="/sales" />}
@@ -165,7 +161,10 @@ export default async function DashboardPage() {
           ) : (
             <ul className="divide-y divide-border">
               {d.recentSales.map((s) => (
-                <li key={s.id} className="px-5 py-3">
+                <li
+                  key={s.id}
+                  className="px-5 py-3 transition-colors hover:bg-surface-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">
                       {s.customerName || "Walk-in customer"}
@@ -187,7 +186,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader
             title="Recent production"
             action={<HeaderLink href="/production" />}
@@ -197,7 +196,10 @@ export default async function DashboardPage() {
           ) : (
             <ul className="divide-y divide-border">
               {d.recentProduction.map((p) => (
-                <li key={p.id} className="px-5 py-3">
+                <li
+                  key={p.id}
+                  className="px-5 py-3 transition-colors hover:bg-surface-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">
                       {p.product.name}
@@ -218,7 +220,7 @@ export default async function DashboardPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader
             title="Recent purchases"
             action={<HeaderLink href="/purchases" />}
@@ -228,7 +230,10 @@ export default async function DashboardPage() {
           ) : (
             <ul className="divide-y divide-border">
               {d.recentPurchases.map((p) => (
-                <li key={p.id} className="px-5 py-3">
+                <li
+                  key={p.id}
+                  className="px-5 py-3 transition-colors hover:bg-surface-2"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">
                       {p.supplier?.name || "Supplier"}
@@ -275,9 +280,10 @@ function HeaderLink({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      className="text-xs font-medium text-accent hover:underline"
+      className="focus-ring group inline-flex items-center gap-0.5 rounded text-xs font-medium text-accent hover:text-accent"
     >
       View all
+      <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 }
