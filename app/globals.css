@@ -104,18 +104,23 @@ body {
 /*
   Custom themed scrollbar — slim, rounded, accent on hover.
   Firefox uses scrollbar-width/color; WebKit/Blink use the pseudo-elements.
+  Applies to the root document (main page) and any .themed-scroll container.
 */
+html,
 .themed-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
 }
+html::-webkit-scrollbar,
 .themed-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
+html::-webkit-scrollbar-track,
 .themed-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+html::-webkit-scrollbar-thumb,
 .themed-scroll::-webkit-scrollbar-thumb {
   background-color: var(--color-border-strong);
   border-radius: 9999px;
@@ -123,13 +128,17 @@ body {
   background-clip: padding-box;
   transition: background-color 0.15s ease;
 }
+html:hover::-webkit-scrollbar-thumb,
 .themed-scroll:hover::-webkit-scrollbar-thumb {
   background-color: color-mix(in oklch, var(--color-accent) 55%, var(--color-border-strong));
 }
+html::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:active,
 .themed-scroll::-webkit-scrollbar-thumb:hover,
 .themed-scroll::-webkit-scrollbar-thumb:active {
   background-color: var(--color-accent);
 }
+html::-webkit-scrollbar-corner,
 .themed-scroll::-webkit-scrollbar-corner {
   background: transparent;
 }

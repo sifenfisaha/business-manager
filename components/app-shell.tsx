@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeft,
+  PanelLeftClose,
   Package,
   Receipt,
   ShoppingCart,
@@ -18,7 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { logout } from "@/app/actions/auth";
 import type { SessionUser } from "@/lib/auth/session";
@@ -70,8 +72,21 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const isOwner = user.role === "owner";
+
+  // Restore the desktop collapsed preference after mount (avoids hydration mismatch).
+  useEffect(() => {
+    setCollapsed(localStorage.getItem("sidebar-collapsed") === "1");
+  }, []);
+
+  const toggleCollapsed = () =>
+    setCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("sidebar-collapsed", next ? "1" : "0");
+      return next;
+    });
 
   const nav = (
     <nav className="themed-scroll flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
@@ -113,15 +128,16 @@ export function AppShell({
     </nav>
   );
 
-  const brand = (
+  const brand = (trailing?: React.ReactNode) => (
     <div className="flex h-14 items-center gap-2.5 border-b border-border px-5">
       <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <Boxes className="size-5" />
       </div>
-      <div className="min-w-0 leading-tight">
+      <div className="min-w-0 flex-1 leading-tight">
         <p className="truncate text-sm font-semibold">Business Manager</p>
         <p className="truncate text-[11px] text-muted">Inventory &amp; profit</p>
       </div>
+      {trailing}
     </div>
   );
 
@@ -153,11 +169,40 @@ export function AppShell({
   return (
     <div className="min-h-dvh bg-background">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface lg:flex">
-        {brand}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-surface transition-transform duration-300 ease-in-out lg:flex",
+          collapsed && "lg:-translate-x-full",
+        )}
+      >
+        {brand(
+          <button
+            onClick={toggleCollapsed}
+            className="focus-ring flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-foreground"
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+          >
+            <PanelLeftClose className="size-4" />
+          </button>,
+        )}
         {nav}
         {footer}
       </aside>
+
+      {/* Desktop reopen button (visible only when collapsed) */}
+      <button
+        onClick={toggleCollapsed}
+        className={cn(
+          "focus-ring fixed left-4 top-3 z-30 hidden size-9 items-center justify-center rounded-md border border-border bg-surface text-muted shadow-sm transition-opacity hover:bg-surface-2 hover:text-foreground lg:flex",
+          collapsed
+            ? "opacity-100"
+            : "pointer-events-none opacity-0",
+        )}
+        aria-label="Open sidebar"
+        title="Open sidebar"
+      >
+        <PanelLeft className="size-5" />
+      </button>
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface/80 px-4 backdrop-blur lg:hidden">
@@ -185,7 +230,7 @@ export function AppShell({
           />
           <div className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-xl">
             <div className="flex items-center justify-between border-b border-border pr-2">
-              {brand}
+              {brand()}
               <button
                 onClick={() => setOpen(false)}
                 className="focus-ring flex size-9 items-center justify-center rounded-md text-muted hover:bg-surface-2"
@@ -201,7 +246,12 @@ export function AppShell({
       )}
 
       {/* Main content */}
-      <div className="lg:pl-60">
+      <div
+        className={cn(
+          "transition-[padding] duration-300 ease-in-out",
+          collapsed ? "lg:pl-0" : "lg:pl-60",
+        )}
+      >
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
