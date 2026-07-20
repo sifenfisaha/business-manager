@@ -74,7 +74,7 @@ export function AppShell({
   const isOwner = user.role === "owner";
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+    <nav className="themed-scroll flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
       {NAV.map((group) => {
         const items = group.items.filter((i) => !i.ownerOnly || isOwner);
         if (items.length === 0) return null;
